@@ -435,7 +435,11 @@ class InfantryLauncher
     }
     else
     {
-      if (trig_mode_ != TrigMode::RELAX)
+      if (trig_mode_ == TrigMode::RELAX)
+      {
+        out_trig_ = 0.0f;
+      }
+      else
       {
         TrigControl(out_trig_, target_trig_angle_, dt_);
       }
@@ -687,6 +691,7 @@ class InfantryLauncher
   uint32_t ui_refresh_tick_ = 0;
 
   float shot_progress_ = 0.0f;
+  uint32_t total_shot_count_ = 0;
 
   LibXR::MillisecondTimestamp fire_press_time_ = 0;
   LibXR::MillisecondTimestamp first_shot_start_time_ = 0;
@@ -1127,9 +1132,12 @@ class InfantryLauncher
 
     if (shot_progress_ >= 1.0f - launcher::param::SHOT_PROGRESS_EPSILON)
     {
-      heat_limit_.launched_num = floorf(shot_progress_);
-      shot_progress_ -= heat_limit_.launched_num;
-      heat_limit_.current_heat += heat_limit_.single_heat * heat_limit_.launched_num;
+      const uint32_t rounds = static_cast<uint32_t>(floorf(shot_progress_));
+
+      heat_limit_.launched_num = static_cast<float>(rounds);
+      total_shot_count_ += rounds;
+      shot_progress_ -= static_cast<float>(rounds);
+      heat_limit_.current_heat += heat_limit_.single_heat * rounds;
     }
   }
 
